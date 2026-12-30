@@ -1,7 +1,7 @@
 ﻿import { useEffect, useState } from 'react'
 import { liveQuery } from 'dexie'
 import { useTranslation } from 'react-i18next'
-import { tasks, writeTask, rollover, localDate, type Task } from './storage/tasks'
+import { tasks, createSeries, writeTask, rollover, localDate, type Task } from './storage/tasks'
 export default function Planner({ now }: { now: Date }) {
   const { t } = useTranslation()
   const today = localDate(now)
@@ -51,16 +51,15 @@ export default function Planner({ now }: { now: Date }) {
           const dueLocalDate = String(data.get('due') || day)
           lock(true)
           try {
-            await writeTask(
-              {
-                title: String(data.get('title')).trim(),
-                dueLocalDate,
-                fixed: data.has('fixed'),
-                minutes: Number(data.get('minutes')),
-                high: data.has('high'),
-              },
-              edit?.id,
-            )
+            const draft = {
+              title: String(data.get('title')).trim(),
+              dueLocalDate,
+              fixed: data.has('fixed'),
+              minutes: Number(data.get('minutes')),
+              high: data.has('high'),
+            }
+            if (edit) await writeTask(draft, edit.id)
+            else await createSeries(draft, Number(data.get('count')), Number(data.get('interval')))
             form.reset()
             start(undefined)
             select(dueLocalDate === today ? '' : dueLocalDate)
@@ -108,6 +107,20 @@ export default function Planner({ now }: { now: Date }) {
           <input name="fixed" type="checkbox" defaultChecked={edit?.fixed} />
           {t('fixed')}
         </label>
+        {!edit && (
+          <details>
+            <summary>{t('repeat')}</summary>
+            <label>
+              {t('count')}{' '}
+              <input type="number" name="count" required min="1" max="52" defaultValue="1" />
+            </label>
+            <select name="interval" aria-label={t('repeat')}>
+              <option value="1">{t('daily')}</option>
+              <option value="7">{t('weekly')}</option>
+            </select>
+            <p>{t('series')}</p>
+          </details>
+        )}
         <button disabled={busy}>{t(edit ? 'save' : 'add')}</button>
         {edit && (
           <button type="button" onClick={() => start(undefined)}>

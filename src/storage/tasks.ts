@@ -1,4 +1,5 @@
-﻿import { db } from './preferences'
+﻿import { shift } from '../domain/week'
+import { db } from './preferences'
 export function localDate(d: Date) {
   return [
     d.getFullYear().toString().padStart(4, '0'),
@@ -39,4 +40,17 @@ export function rollover(today: string) {
       .filter((t) => !t.done && !t.fixed && t.rolledOn !== today)
       .modify({ dueLocalDate: today, rolledOn: today, updatedAt: new Date().toISOString() }),
   )
+}
+
+export function createSeries(draft: Draft, count: number, interval: number) {
+  if (!Number.isInteger(count) || count < 1 || count > 52 || ![1, 7].includes(interval))
+    throw Error('Invalid repeat')
+  const first = new Date(draft.dueLocalDate + 'T12:00:00')
+  return db.transaction('rw', tasks, async () => {
+    for (let i = 0; i < count; i++) {
+      const dueLocalDate = localDate(shift(first, i * interval))
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(dueLocalDate)) throw Error('Invalid date')
+      await writeTask({ ...draft, dueLocalDate })
+    }
+  })
 }

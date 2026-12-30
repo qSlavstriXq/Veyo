@@ -23,3 +23,22 @@ test('upgrade v1 and serialize rollover', async () => {
   })
   expect(await tasks.where('dueLocalDate').equals(draft.dueLocalDate).count()).toBe(2)
 })
+test('weekly batch across year and atomic failure', async () => {
+  const { createSeries } = await import('./storage/tasks')
+  const draft = {
+    title: 'weekly',
+    minutes: 10,
+    high: false,
+    fixed: true,
+    dueLocalDate: '2026-12-29',
+  }
+  await createSeries(draft, 2, 7)
+  expect(
+    (await tasks.filter((t) => t.title === 'weekly').sortBy('dueLocalDate')).map(
+      (t) => t.dueLocalDate,
+    ),
+  ).toEqual(['2026-12-29', '2027-01-05'])
+  const before = await tasks.count()
+  await expect(createSeries({ ...draft, dueLocalDate: '9999-12-31' }, 2, 1)).rejects.toThrow()
+  expect(await tasks.count()).toBe(before)
+})

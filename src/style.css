@@ -187,3 +187,15 @@ small {
 [data-theme='dark'] {
   color-scheme: dark;
 }
+details {
+  width: 100%;
+}
+summary {
+  cursor: pointer;
+  padding: 10px 0;
+}
+select {
+  font: inherit;
+  border-radius: 8px;
+  padding: 10px;
+}

@@ -2,6 +2,11 @@
 import { initReactI18next } from 'react-i18next'
 const ru = {
     home: 'Обзор',
+    repeat: 'Повторение',
+    count: 'Всего задач (1–52)',
+    daily: 'Каждый день',
+    weekly: 'Каждую неделю',
+    series: 'Каждую задачу можно изменить отдельно.',
     saving: 'Сохранение…',
     planner: 'План',
     task: 'Задача',
@@ -57,6 +62,11 @@ const ru = {
   },
   en: Record<keyof typeof ru, string> = {
     home: 'Overview',
+    repeat: 'Repeat',
+    count: 'Total tasks (1–52)',
+    daily: 'Daily',
+    weekly: 'Weekly',
+    series: 'Each task can be edited separately.',
     saving: 'Saving…',
     planner: 'Plan',
     task: 'Task',
