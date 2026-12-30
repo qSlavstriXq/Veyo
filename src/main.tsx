@@ -1,0 +1,140 @@
+import { lazy, Suspense, useEffect, useState, useRef } from 'react'
+import { createRoot } from 'react-dom/client'
+import { useTranslation } from 'react-i18next'
+import { ChevronLeft, ChevronRight, Dumbbell } from 'lucide-react'
+import '@fontsource-variable/inter'
+import '@fontsource-variable/manrope'
+import './style.css'
+import i18n from './content'
+import { load, save, type Preferences } from './storage/preferences'
+import { week, shift, same } from './domain/week'
+import { useShell } from './pwa'
+const Settings = lazy(() => import('./Settings'))
+function App({ initial }: { initial: Preferences }) {
+  const { t } = useTranslation()
+  const [prefs, set] = useState(initial)
+  const [error, fail] = useState(false)
+  const version = useRef(0)
+  const [now, tick] = useState(() => new Date())
+  const [offset, move] = useState(0)
+  const [hash, route] = useState(location.hash)
+  const settings = hash === '#settings'
+  const { state, waiting } = useShell()
+  useEffect(() => {
+    const update = () => route(location.hash)
+    window.addEventListener('hashchange', update)
+    const timer = setInterval(() => tick(new Date()), 15000)
+    return () => {
+      clearInterval(timer)
+      window.removeEventListener('hashchange', update)
+    }
+  }, [])
+  function change(values: Partial<Preferences>) {
+    const next = { ...prefs, ...values }
+    set(next)
+    document.documentElement.lang = next.locale
+    void i18n.changeLanguage(next.locale)
+    const id = ++version.current
+    save(next).then(
+      () => {
+        if (id === version.current) fail(false)
+      },
+      () => {
+        if (id === version.current) fail(true)
+      },
+    )
+  }
+  const days = week(shift(now, offset * 7))
+  const { locale, trainingDays } = prefs
+  const range = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric' })
+  return (
+    <div data-theme={prefs.theme}>
+      <main>
+        <header>
+          <strong>VEYO</strong>
+          <nav>
+            {(['home', 'settings'] as const).map((key) => (
+              <a
+                key={key}
+                href={'#' + key}
+                aria-current={settings === (key === 'settings') ? 'page' : undefined}
+              >
+                {t(key)}
+              </a>
+            ))}
+          </nav>
+        </header>
+        {waiting && (
+          <p>
+            {t('update')}{' '}
+            <button onClick={() => waiting.postMessage('activate')}>{t('apply')}</button>
+          </p>
+        )}
+        {error && (
+          <p role="alert">
+            {t('error')} <button onClick={() => change({})}>{t('retry')}</button>
+          </p>
+        )}
+        {settings ? (
+          <Suspense fallback="…">
+            <Settings prefs={prefs} change={change} now={now} />
+          </Suspense>
+        ) : (
+          <>
+            <h1>{t('week')}</h1>
+            <div className="bar">
+              <span>{range.formatRange(days[0], days[6])}</span>
+              <button aria-label={t('previous')} onClick={() => move(offset - 1)}>
+                <ChevronLeft />
+              </button>
+              <button onClick={() => move(0)}>{t('today')}</button>
+              <button aria-label={t('next')} onClick={() => move(offset + 1)}>
+                <ChevronRight />
+              </button>
+            </div>
+            <div className="days">
+              {days.map((day, i) => (
+                <div key={i} aria-current={same(day, now) ? 'date' : undefined}>
+                  {day.toLocaleDateString(locale, { weekday: 'short' })}
+                  <b>{day.getDate()}</b>
+                  {trainingDays.includes(i) ? (
+                    <Dumbbell size={18} aria-label={t('workout')} role="img" />
+                  ) : (
+                    '–'
+                  )}
+                </div>
+              ))}
+            </div>
+            <p>
+              {trainingDays.length ? (
+                <>
+                  <Dumbbell size={16} /> {t('workout')}
+                </>
+              ) : (
+                t('empty')
+              )}
+            </p>
+            <a href="#settings">{t(trainingDays.length ? 'edit' : 'setup')} →</a>
+            <footer>
+              {t('shell')} · {t(state)}
+            </footer>
+          </>
+        )}
+      </main>
+    </div>
+  )
+}
+const root = createRoot(document.getElementById('root')!)
+load()
+  .then(async (initial) => {
+    document.documentElement.lang = initial.locale
+    await i18n.changeLanguage(initial.locale)
+    root.render(<App initial={initial} />)
+  })
+  .catch(() =>
+    root.render(
+      <main role="alert">
+        {i18n.t('loadError')} <button onClick={() => location.reload()}>{i18n.t('reload')}</button>
+      </main>,
+    ),
+  )

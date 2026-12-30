@@ -1,0 +1,139 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #101216;
+  color: #f3f4f6;
+  font:
+    16px/1.5 'Inter Variable',
+    sans-serif;
+  --line: #30353d;
+  --muted: #aeb6c1;
+}
+[data-theme] {
+  min-height: 100dvh;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+}
+[data-theme='light'] {
+  background: #f3f4f6;
+  color: #101216;
+  --line: #d5dae1;
+  --muted: #505864;
+}
+main {
+  max-width: 880px;
+  margin: auto;
+  padding: 24px 4vw;
+}
+header,
+nav,
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+header {
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 18px;
+}
+strong {
+  font: bold italic 26px 'Manrope Variable';
+  letter-spacing: -1px;
+}
+h1,
+h2,
+b {
+  font-family: 'Manrope Variable', sans-serif;
+}
+h1 {
+  margin: 48px 0 16px;
+  font-size: clamp(28px, 5vw, 44px);
+}
+h2 {
+  font-size: 18px;
+  margin: 26px 0 10px;
+}
+button,
+nav a {
+  font: inherit;
+  cursor: pointer;
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px;
+  min-height: 44px;
+  display: inline-grid;
+  place-items: center;
+  text-decoration: none;
+}
+button,
+a {
+  color: inherit;
+}
+nav a {
+  border-color: transparent;
+  font-size: 14px;
+}
+button:hover,
+a:hover,
+nav [aria-current] {
+  background: var(--line);
+}
+[aria-pressed='true'],
+[aria-pressed='true']:hover,
+.days [aria-current] {
+  background: #d5dae1;
+  color: #101216;
+}
+[data-theme='light'] :is([aria-pressed='true'], .days [aria-current]) {
+  background: #30353d;
+  color: white;
+}
+.bar span {
+  margin-right: auto;
+}
+.days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: clamp(2px, 1vw, 10px);
+  margin-top: 20px;
+  text-align: center;
+}
+.days > * {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 0;
+  font-size: 14px;
+  min-width: 0;
+}
+b {
+  display: block;
+  font-size: clamp(18px, 4vw, 32px);
+  margin: 10px 0;
+}
+p,
+footer {
+  color: var(--muted);
+}
+footer {
+  margin-top: 48px;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+  font-size: 14px;
+}
+.options button + button {
+  margin-left: 6px;
+}
+.options .days button {
+  margin: 0;
+}
+@media (max-width: 520px) {
+  .bar span {
+    width: 100%;
+    margin-bottom: 8px;
+  }
+}

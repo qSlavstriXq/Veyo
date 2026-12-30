@@ -1,0 +1,35 @@
+import Dexie from 'dexie'
+export type Preferences = {
+  id: string
+  createdAt: string
+  updatedAt: string
+  locale: 'ru' | 'en'
+  theme: 'dark' | 'light'
+  trainingDays: number[]
+}
+const db = new Dexie('veyo')
+db.version(1).stores({ preferences: 'id' })
+const table = db.table<Preferences, string>('preferences')
+export function defaults(): Preferences {
+  const now = new Date().toISOString()
+  return {
+    id: crypto.randomUUID(),
+    createdAt: now,
+    updatedAt: now,
+    locale: 'ru',
+    theme: 'dark',
+    trainingDays: [],
+  }
+}
+export function load() {
+  return db.transaction('rw', table, async () => {
+    const current = await table.toCollection().first()
+    if (current) return current
+    const value = defaults()
+    await table.add(value)
+    return value
+  })
+}
+export async function save(p: Preferences) {
+  await table.put({ ...p, updatedAt: new Date().toISOString() })
+}
