@@ -16,7 +16,8 @@ export default function Planner({ now }: { now: Date }) {
     return () => sub.unsubscribe()
   }, [])
   useEffect(() => {
-    void rollover(today).catch(() => fail(true))
+    if (rows.some((r) => !r.done && !r.fixed && r.dueLocalDate < today && r.rolledOn !== today))
+      void rollover(today).catch(() => fail(true))
   }, [today, rows])
   const list = rows
     .filter(
@@ -160,4 +161,3 @@ export default function Planner({ now }: { now: Date }) {
     </>
   )
 }
-

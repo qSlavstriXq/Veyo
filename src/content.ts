@@ -2,6 +2,7 @@
 import { initReactI18next } from 'react-i18next'
 const ru = {
     home: 'Обзор',
+    saving: 'Сохранение…',
     planner: 'План',
     task: 'Задача',
     add: 'Добавить',
@@ -56,6 +57,7 @@ const ru = {
   },
   en: Record<keyof typeof ru, string> = {
     home: 'Overview',
+    saving: 'Saving…',
     planner: 'Plan',
     task: 'Task',
     add: 'Add',

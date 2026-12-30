@@ -13,6 +13,7 @@ test('restart offline', async ({ playwright }, info) => {
     await expect(page.locator('footer')).toContainText('Готов')
     await page.locator('nav a[href="#settings"]').click()
     await page.getByText('English').click()
+    await expect(page.locator('main')).toHaveAttribute('aria-busy', 'false')
     await page.reload()
     await expect(page.getByText('Overview')).toBeVisible()
   } finally {
@@ -43,5 +44,3 @@ test('activate replacement worker', async ({ page }) => {
     .poll(() => page.evaluate(() => navigator.serviceWorker.controller?.scriptURL))
     .toBe(url + 'sw.js?update')
 })
-
-

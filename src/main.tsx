@@ -8,6 +8,7 @@ import './style.css'
 import i18n from './content'
 import { load, save, type Preferences } from './storage/preferences'
 import { week, shift, same } from './domain/week'
+import { localDate, rollover } from './storage/tasks'
 import { useShell } from './pwa'
 const Planner = lazy(() => import('./Planner'))
 const Settings = lazy(() => import('./Settings'))
@@ -15,8 +16,17 @@ function App({ initial }: { initial: Preferences }) {
   const { t } = useTranslation()
   const [prefs, set] = useState(initial)
   const [error, fail] = useState(false)
+  const [saving, setSaving] = useState(false)
   const version = useRef(0)
   const [now, tick] = useState(() => new Date())
+  const today = localDate(now)
+  const [rollError, setRollError] = useState(false)
+  useEffect(() => {
+    void rollover(today).then(
+      () => setRollError(false),
+      () => setRollError(true),
+    )
+  }, [today])
   const [offset, move] = useState(0)
   const [hash, route] = useState(location.hash)
   const settings = hash === '#settings'
@@ -24,8 +34,11 @@ function App({ initial }: { initial: Preferences }) {
   useEffect(() => {
     const update = () => route(location.hash)
     window.addEventListener('hashchange', update)
-    const timer = setInterval(() => tick(new Date()), 15000)
+    const refresh = () => tick(new Date())
+    document.addEventListener('visibilitychange', refresh)
+    const timer = setInterval(refresh, 15000)
     return () => {
+      document.removeEventListener('visibilitychange', refresh)
       clearInterval(timer)
       window.removeEventListener('hashchange', update)
     }
@@ -36,12 +49,19 @@ function App({ initial }: { initial: Preferences }) {
     document.documentElement.lang = next.locale
     void i18n.changeLanguage(next.locale)
     const id = ++version.current
+    setSaving(true)
     save(next).then(
       () => {
-        if (id === version.current) fail(false)
+        if (id === version.current) {
+          setSaving(false)
+          fail(false)
+        }
       },
       () => {
-        if (id === version.current) fail(true)
+        if (id === version.current) {
+          setSaving(false)
+          fail(true)
+        }
       },
     )
   }
@@ -50,7 +70,7 @@ function App({ initial }: { initial: Preferences }) {
   const range = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric' })
   return (
     <div data-theme={prefs.theme}>
-      <main>
+      <main aria-busy={saving}>
         <header>
           <strong>VEYO</strong>
           <nav>
@@ -69,10 +89,14 @@ function App({ initial }: { initial: Preferences }) {
             ))}
           </nav>
         </header>
+        {saving && <small role="status">{t('saving')}</small>}
+        {rollError && <p role="alert">{t('problem')}</p>}
         {waiting && (
           <p>
             {t('update')}{' '}
-            <button onClick={() => waiting.postMessage('activate')}>{t('apply')}</button>
+            <button disabled={saving} onClick={() => waiting.postMessage('activate')}>
+              {t('apply')}
+            </button>
           </p>
         )}
         {error && (

@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test'
+﻿import { test, expect } from '@playwright/test'
 for (const width of [320, 1280])
   test('offline ' + width, async ({ page, context }) => {
     await page.setViewportSize({ width, height: 800 })
@@ -10,6 +10,7 @@ for (const width of [320, 1280])
     await page.getByText('Light').click()
     await page.locator('.days button').first().click()
     await expect(page.locator('.days button').first()).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.locator('main')).toHaveAttribute('aria-busy', 'false')
     await page.reload()
     await expect(page.getByText('Light')).toHaveAttribute('aria-pressed', 'true')
     await page.getByText('Overview').click()
