@@ -237,3 +237,31 @@ aside a {
 form label {
   flex-wrap: wrap;
 }
+textarea {
+  max-width: 100%;
+  font: inherit;
+  padding: 8px;
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  gap: 16px;
+  margin: 20px 0;
+}
+.stats section {
+  border-top: 2px solid var(--muted);
+  padding: 12px 0;
+}
+.stats b {
+  font-variant-numeric: tabular-nums;
+}
+.stats progress {
+  width: 100%;
+  accent-color: var(--muted);
+}
+.dashboard article {
+  padding: 6px 0;
+}
+.dashboard summary {
+  color: var(--muted);
+}

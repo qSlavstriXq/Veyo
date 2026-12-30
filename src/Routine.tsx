@@ -17,6 +17,16 @@ export default function Routine({ now, training }: { now: Date; training: boolea
   const [data, set] = useState<Awaited<ReturnType<typeof readRoutine>>>()
   const [error, fail] = useState(false)
   const [mode, choose] = useState('off')
+  const [edit, start] = useState<Habit>()
+  const [kind, pick] = useState<NonNullable<Habit['kind']>>('habit')
+  function open(h?: Habit) {
+    start(h)
+    choose(h?.time ? 'time' : h?.offset !== undefined ? 'offset' : 'off')
+    pick(h?.kind ?? 'habit')
+    requestAnimationFrame(() =>
+      document.querySelector<HTMLInputElement>('input[name=title]')?.focus(),
+    )
+  }
   const [busy, lock] = useState(false)
   useEffect(() => {
     const sub = liveQuery(() => readRoutine(date)).subscribe({ next: set, error: () => fail(true) })
@@ -118,6 +128,13 @@ export default function Routine({ now, training }: { now: Date; training: boolea
                   />
                   <span>{h.title}</span>
                 </label>
+                {h.kind === 'exercise' && h.steps?.length ? (
+                  <small>
+                    {(day?.training ?? training)
+                      ? h.light
+                      : h.steps[Math.min(data.past.get(h.id) ?? 0, h.steps.length - 1)]}
+                  </small>
+                ) : null}
                 {h.category && <small>{h.category}</small>}
               </article>
             ))}
@@ -126,6 +143,7 @@ export default function Routine({ now, training }: { now: Date; training: boolea
       })}
       <h2>{t('habit')}</h2>
       <form
+        key={edit?.id ?? 'create'}
         onSubmit={async (e) => {
           e.preventDefault()
           const form = e.currentTarget
@@ -135,9 +153,18 @@ export default function Routine({ now, training }: { now: Date; training: boolea
           lock(true)
           if (
             await run(
-              habits.add({
-                id: crypto.randomUUID(),
-                createdAt: new Date().toISOString(),
+              habits.put({
+                id: edit?.id ?? crypto.randomUUID(),
+                createdAt: edit?.createdAt ?? new Date().toISOString(),
+                kind,
+                steps:
+                  kind === 'exercise'
+                    ? String(fields.get('steps'))
+                        .split('\n')
+                        .map((s) => s.trim())
+                        .filter(Boolean)
+                    : undefined,
+                light: kind === 'exercise' ? String(fields.get('light')).trim() : undefined,
                 title,
                 time: mode === 'time' ? String(fields.get('time')) : undefined,
                 offset: mode === 'offset' ? Number(fields.get('offset')) : undefined,
@@ -148,13 +175,14 @@ export default function Routine({ now, training }: { now: Date; training: boolea
             )
           ) {
             form.reset()
-            choose('off')
+            open()
           }
           lock(false)
         }}
       >
         <input
           name="title"
+          defaultValue={edit?.title}
           placeholder={t('habit')}
           aria-label={t('habit')}
           required
@@ -163,18 +191,51 @@ export default function Routine({ now, training }: { now: Date; training: boolea
         />
         <input
           name="category"
+          defaultValue={edit?.category}
           aria-label={t('category')}
           placeholder={t('category')}
           maxLength={50}
         />
-        <select name="period" aria-label={t('period')}>
+        <select
+          aria-label={t('kind')}
+          value={kind}
+          onChange={(e) => pick(e.target.value as typeof kind)}
+        >
+          {['habit', 'exercise', 'supplement'].map((k) => (
+            <option key={k} value={k}>
+              {t(k)}
+            </option>
+          ))}
+        </select>
+        {kind === 'exercise' && (
+          <>
+            <label>
+              {t('steps')}
+              <textarea
+                name="steps"
+                maxLength={800}
+                required
+                defaultValue={edit?.steps?.join('\n')}
+              />
+            </label>
+            <input
+              name="light"
+              aria-label={t('lightStep')}
+              placeholder={t('lightStep')}
+              maxLength={120}
+              required
+              defaultValue={edit?.light}
+            />
+          </>
+        )}
+        <select defaultValue={edit?.period} name="period" aria-label={t('period')}>
           {['morning', 'evening'].map((k) => (
             <option key={k} value={k}>
               {t(k)}
             </option>
           ))}
         </select>
-        <select name="condition" aria-label={t('condition')}>
+        <select name="condition" defaultValue={edit?.condition} aria-label={t('condition')}>
           {['always', 'workout', 'rest'].map((k) => (
             <option key={k} value={k}>
               {t(k)}
@@ -191,15 +252,35 @@ export default function Routine({ now, training }: { now: Date; training: boolea
             ))}
           </select>
         </label>
-        {mode === 'time' && <input aria-label={t('time')} type="time" name="time" required />}
+        {mode === 'time' && (
+          <input
+            aria-label={t('time')}
+            type="time"
+            name="time"
+            defaultValue={edit?.time}
+            required
+          />
+        )}
         {mode === 'offset' && (
           <label>
             {t('minutes')}
-            <input type="number" name="offset" required min="0" max="1439" defaultValue="0" />
+            <input
+              type="number"
+              name="offset"
+              required
+              min="0"
+              max="1439"
+              defaultValue={edit?.offset ?? 0}
+            />
           </label>
         )}
         {mode !== 'off' && <small>{t('inApp')}</small>}
-        <button disabled={busy}>{t('add')}</button>
+        <button disabled={busy}>{t(edit ? 'save' : 'add')}</button>
+        {edit && (
+          <button type="button" onClick={() => open()}>
+            {t('cancel')}
+          </button>
+        )}
       </form>
       {!!templates.length && (
         <details>
@@ -212,6 +293,7 @@ export default function Routine({ now, training }: { now: Date; training: boolea
                 {h.title} · {t(h.period)} · {t(h.condition)}{' '}
                 {h.time ?? (h.offset !== undefined ? ' · ' + t('offset') + ' +' + h.offset : '')}
               </span>
+              <button onClick={() => open(h)}>{t('modify')}</button>
               {(h.time || h.offset !== undefined) && (
                 <button
                   onClick={() => run(habits.update(h.id, { time: undefined, offset: undefined }))}

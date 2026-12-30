@@ -6,6 +6,9 @@ export type Habit = {
   title: string
   time?: string
   offset?: number
+  steps?: string[]
+  light?: string
+  kind?: 'habit' | 'exercise' | 'supplement'
   category: string
   period: 'morning' | 'evening'
   condition: 'always' | 'workout' | 'rest'
@@ -40,7 +43,17 @@ export async function readRoutine(date: string) {
     habits.toArray(),
     checks.where('localDate').equals(date).toArray(),
   ])
+  const past = new Map<string, number>()
+  if (templates.some((h) => h.steps?.length)) {
+    await checks
+      .where('localDate')
+      .below(date)
+      .each((r) => {
+        if (r.done) past.set(r.habitId, (past.get(r.habitId) ?? 0) + 1)
+      })
+  }
   return {
+    past,
     day,
     templates: templates
       .filter((h) => !h.archivedAt)
