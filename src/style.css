@@ -265,3 +265,19 @@ textarea {
 .dashboard summary {
   color: var(--muted);
 }
+.report strong {
+  font: inherit;
+  font-weight: 700;
+  letter-spacing: normal;
+  color: inherit;
+}
+.dashboard p {
+  overflow-wrap: anywhere;
+}
+input[type='file'] {
+  min-width: 0;
+}
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}

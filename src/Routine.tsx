@@ -121,6 +121,7 @@ export default function Routine({ now, training }: { now: Date; training: boolea
                           habitId: h.id,
                           localDate: localDate(new Date()),
                           done: e.target.checked,
+                          xp: e.target.checked && h.kind !== 'supplement' ? 5 : 0,
                           updatedAt: new Date().toISOString(),
                         }),
                       )

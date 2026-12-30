@@ -18,7 +18,7 @@ export type Habit = {
 export const days = db.table<Day, string>('days')
 export const habits = db.table<Habit, string>('habits')
 export const checks = db.table<
-  { localDate: string; habitId: string; done: boolean; updatedAt: string },
+  { localDate: string; habitId: string; xp?: number; done: boolean; updatedAt: string },
   [string, string]
 >('checks')
 export function updateDay(now: Date, action: 'wake' | 1 | -1) {

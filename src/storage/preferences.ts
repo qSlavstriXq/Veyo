@@ -1,4 +1,6 @@
 ﻿import Dexie from 'dexie'
+export const widgets = ['score', 'habits', 'water', 'study', 'sport'] as const
+export type Widget = (typeof widgets)[number]
 export type Preferences = {
   id: string
   createdAt: string
@@ -7,6 +9,8 @@ export type Preferences = {
   theme: 'dark' | 'light'
   quietStart?: string
   quietEnd?: string
+  lastExport?: string
+  layout?: Widget[]
   trainingDays: number[]
 }
 export const db = new Dexie('veyo')

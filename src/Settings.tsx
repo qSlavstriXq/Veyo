@@ -1,6 +1,8 @@
-﻿import { useTranslation } from 'react-i18next'
+﻿import { lazy, Suspense } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { Preferences } from './storage/preferences'
 import { week } from './domain/week'
+const BackupPanel = lazy(() => import('./BackupPanel'))
 export default function Settings({
   prefs,
   change,
@@ -82,6 +84,9 @@ export default function Settings({
         </label>
       </section>
       <p>{t('privacy')}</p>
+      <Suspense fallback="…">
+        <BackupPanel record={(lastExport) => change({ lastExport })} />
+      </Suspense>
     </>
   )
 }

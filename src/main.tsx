@@ -7,6 +7,7 @@ import '@fontsource-variable/manrope'
 import './style.css'
 import { liveQuery } from 'dexie'
 import { days as dailyRecords } from './storage/routine'
+import Dashboard from './Dashboard'
 import Reminder from './Reminder'
 import i18n from './content'
 import { load, save, type Preferences } from './storage/preferences'
@@ -144,7 +145,14 @@ function App({ initial }: { initial: Preferences }) {
           </Suspense>
         ) : (
           <>
-            <h1>{t('week')}</h1>
+            <Dashboard
+              key={today}
+              date={today}
+              prefs={prefs}
+              change={change}
+              training={todayTraining ?? trainingDays.includes((now.getDay() + 6) % 7)}
+            />
+            <h2>{t('week')}</h2>
             <div className="bar">
               <span>{range.formatRange(days[0], days[6])}</span>
               <button aria-label={t('previous')} onClick={() => move(offset - 1)}>

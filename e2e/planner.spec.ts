@@ -28,7 +28,7 @@ test('weekly tasks', async ({ page }) => {
   await page.locator('[name=title]').fill('Серия')
   await page.locator('summary').click()
   await page.locator('[name=count]').fill('2')
-  await page.locator('select').selectOption('7')
+  await page.locator('[name=interval]').selectOption('7')
   await page.getByText('Добавить').click()
   await expect(page.locator('article')).toHaveCount(1)
   const date = page.locator('input[type=date]')

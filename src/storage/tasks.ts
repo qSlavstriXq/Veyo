@@ -6,7 +6,19 @@ export function localDate(d: Date) {
     ...[d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, '0')),
   ].join('-')
 }
+export const points = {
+  task: 0,
+  study: 30,
+  sport: 40,
+  language: 20,
+  aviation: 25,
+  sim: 25,
+  content: 30,
+  review: 40,
+}
+export type Activity = keyof typeof points
 type Draft = {
+  activity?: Activity
   time?: string
   title: string
   dueLocalDate: string
@@ -20,9 +32,18 @@ export type Task = Draft & {
   done: boolean
   createdAt: string
   updatedAt: string
+  completedOn?: string
   rolledOn?: string
 }
 export const tasks = db.table<Task, string>('tasks')
+export function completeTask(id: string, done: boolean) {
+  const now = new Date()
+  return tasks.update(id, {
+    done,
+    completedOn: done ? localDate(now) : undefined,
+    updatedAt: now.toISOString(),
+  })
+}
 export async function writeTask(draft: Draft, id?: string) {
   const updatedAt = new Date().toISOString()
   if (!draft.title.trim()) throw Error('empty')

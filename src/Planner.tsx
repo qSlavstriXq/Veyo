@@ -1,7 +1,16 @@
-﻿import { useEffect, useState } from 'react'
+﻿import { points, type Activity } from './storage/tasks'
+import { useEffect, useState } from 'react'
 import { liveQuery } from 'dexie'
 import { useTranslation } from 'react-i18next'
-import { tasks, createSeries, writeTask, rollover, localDate, type Task } from './storage/tasks'
+import {
+  completeTask,
+  tasks,
+  createSeries,
+  writeTask,
+  rollover,
+  localDate,
+  type Task,
+} from './storage/tasks'
 export default function Planner({ now }: { now: Date }) {
   const { t } = useTranslation()
   const today = localDate(now)
@@ -55,6 +64,7 @@ export default function Planner({ now }: { now: Date }) {
               title: String(data.get('title')).trim(),
               dueLocalDate,
               fixed: data.has('fixed'),
+              activity: data.get('activity') as Activity,
               time: String(data.get('time') || '') || undefined,
               minutes: Number(data.get('minutes')),
               high: data.has('high'),
@@ -109,6 +119,19 @@ export default function Planner({ now }: { now: Date }) {
           {t('priority')} · {t('high')}
         </label>
         <label>
+          <select
+            name="activity"
+            aria-label={t('category')}
+            defaultValue={edit?.activity ?? 'task'}
+          >
+            {Object.entries(points).map(([k, n]) => (
+              <option key={k} value={k}>
+                {t(k)} · {n} XP
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
           <input name="fixed" type="checkbox" defaultChecked={edit?.fixed} />
           {t('fixed')}
         </label>
@@ -145,11 +168,7 @@ export default function Planner({ now }: { now: Date }) {
             <input
               type="checkbox"
               checked={r.done}
-              onChange={(e) =>
-                tasks
-                  .update(r.id, { done: e.target.checked, updatedAt: new Date().toISOString() })
-                  .catch(() => fail(true))
-              }
+              onChange={(e) => completeTask(r.id, e.target.checked).catch(() => fail(true))}
             />
             <span>{r.title}</span>
           </label>
