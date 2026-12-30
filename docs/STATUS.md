@@ -1,1 +1,1 @@
-﻿main. 0.4 и 0.5 частично, см. BLOCKERS и CHANGELOG. Локально lint, typecheck, 10 Vitest, production build и 21 Playwright прошли. CI 3132b59 прошёл. Далее словарь и интервальное повторение из 0.6.
+﻿main. 0.4–0.6 частично, см. BLOCKERS и CHANGELOG. Локально lint, typecheck, 11 Vitest, production build и 22 Playwright прошли. Проверить CI после push. Далее английская диагностика и грамматика. Остальные модули см. ROADMAP.

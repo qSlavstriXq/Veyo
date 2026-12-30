@@ -1,4 +1,5 @@
-﻿import { note, attempt } from './notes'
+﻿import { word } from './vocabulary'
+import { note, attempt } from './notes'
 import { exercise } from './workouts'
 import { z } from 'zod'
 import { db, widgets } from './preferences'
@@ -82,11 +83,13 @@ const schema = z
       exercises: z.array(exercise),
       notes: z.array(note).default([]),
       attempts: z.array(attempt).default([]),
+      words: z.array(word).default([]),
     }),
   })
   .refine(({ data: d }) => {
     const ids = new Set(d.habits.map((h) => h.id))
     return (
+      unique(d.words.map((w) => w.id)) &&
       unique(d.attempts.map((a) => a.id)) &&
       unique(d.notes.map((n) => n.id)) &&
       unique(d.exercises.map((r) => r.id)) &&
@@ -122,6 +125,7 @@ const names = [
   'exercises',
   'notes',
   'attempts',
+  'words',
 ] as const
 export function snapshot() {
   return db.transaction('r', db.tables, async () => {

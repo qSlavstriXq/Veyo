@@ -358,3 +358,9 @@ main p {
     font-size: 14px;
   }
 }
+.vocab {
+  overflow-wrap: anywhere;
+}
+.vocab button {
+  max-width: 100%;
+}

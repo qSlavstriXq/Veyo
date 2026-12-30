@@ -34,3 +34,15 @@ test('level carry', () => {
   expect(progress(100).level).toBe(2)
   expect(progress(233)).toMatchObject({ level: 3, remaining: 8, target: 150 })
 })
+test('review once per local date and grow interval', async () => {
+  const { words, addWord, review } = await import('./storage/vocabulary')
+  await Promise.all([addWord('crew', 'экипаж'), addWord('crew', 'экипаж')])
+  expect(await words.count()).toBe(1)
+  const card = (await words.toArray())[0]
+  const now = new Date(2030, 11, 31, 20)
+  await Promise.all([review(card, true, now), review(card, true, now)])
+  const first = (await words.toArray())[0]
+  expect(first).toMatchObject({ stage: 1, due: '2031-01-01' })
+  await review(first, true, new Date(2031, 0, 1))
+  expect(await words.get(card.id)).toMatchObject({ stage: 2, due: '2031-01-04' })
+})

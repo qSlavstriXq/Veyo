@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { liveQuery } from 'dexie'
 import katex from 'katex'
 import 'katex/dist/katex.min.css'
+import Vocabulary from './Vocabulary'
 import Practice from './Practice'
 import Timer from './Timer'
 import { notes, note, type Note } from './storage/notes'
@@ -79,6 +80,7 @@ export default function Academy() {
     <>
       <h1>{t('academy')}</h1>
       <Practice />
+      <Vocabulary />
       <details>
         <summary>{t('studyTimer')}</summary>
         <Timer id="study" seconds={1500} />
