@@ -323,3 +323,38 @@ main p {
 .timer form {
   padding: 4px 0;
 }
+.block {
+  min-width: 0;
+  width: 100%;
+  overflow-wrap: anywhere;
+}
+.block label {
+  display: block;
+}
+.formula {
+  max-width: 100%;
+  overflow-x: auto;
+}
+.editor fieldset {
+  padding: 10px;
+}
+.bar button {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.editor textarea {
+  background: transparent;
+  color: inherit;
+  border: 1px solid var(--muted);
+  border-radius: 8px;
+}
+@media (max-width: 620px) {
+  nav {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    width: 100%;
+  }
+  nav a {
+    font-size: 14px;
+  }
+}

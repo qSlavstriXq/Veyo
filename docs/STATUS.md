@@ -1,1 +1,1 @@
-﻿main. 0.4 частично, см. BLOCKERS и CHANGELOG. Локально lint, typecheck, 10 Vitest, production build и 19 Playwright прошли. Далее независимая часть 0.5 — заметки Academy и таймер. Программы и технику FightForm не переносить до проверки прав.
+﻿main. 0.4 частично, см. BLOCKERS. Независимые части 0.5 в CHANGELOG. Локально lint, typecheck, 10 Vitest, production build и 20 Playwright прошли. CI 024e3b9 прошёл. Далее учебная диагностика и журнал ошибок.

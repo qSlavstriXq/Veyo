@@ -1,4 +1,5 @@
-﻿import { exercise } from './workouts'
+﻿import { note } from './notes'
+import { exercise } from './workouts'
 import { z } from 'zod'
 import { db, widgets } from './preferences'
 import { points } from './tasks'
@@ -79,11 +80,13 @@ const schema = z
       days: z.array(day),
       checks: z.array(check),
       exercises: z.array(exercise),
+      notes: z.array(note).default([]),
     }),
   })
   .refine(({ data: d }) => {
     const ids = new Set(d.habits.map((h) => h.id))
     return (
+      unique(d.notes.map((n) => n.id)) &&
       unique(d.exercises.map((r) => r.id)) &&
       ids.size === d.habits.length &&
       unique(d.tasks.map((t) => t.id)) &&
@@ -108,7 +111,7 @@ export function parseBackup(value: unknown) {
   }
   return schema.parse(value)
 }
-const names = ['preferences', 'tasks', 'habits', 'days', 'checks', 'exercises'] as const
+const names = ['preferences', 'tasks', 'habits', 'days', 'checks', 'exercises', 'notes'] as const
 export function snapshot() {
   return db.transaction('r', db.tables, async () => {
     const entries = await Promise.all(

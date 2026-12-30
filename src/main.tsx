@@ -15,6 +15,7 @@ import { week, shift, same } from './domain/week'
 import { localDate, rollover } from './storage/tasks'
 import { useShell } from './pwa'
 const Routine = lazy(() => import('./Routine'))
+const Academy = lazy(() => import('./Academy'))
 const Workouts = lazy(() => import('./Workouts'))
 const Planner = lazy(() => import('./Planner'))
 const Settings = lazy(() => import('./Settings'))
@@ -48,7 +49,17 @@ function App({ initial }: { initial: Preferences }) {
   const settings = hash === '#settings'
   const { state, waiting } = useShell()
   useEffect(() => {
-    const update = () => route(location.hash)
+    const update = () => {
+      if (
+        location.hash !== '#academy' &&
+        document.querySelector('.editor[data-dirty=true]') &&
+        !window.confirm(i18n.t('discard'))
+      ) {
+        history.replaceState(null, '', '#academy')
+        return
+      }
+      route(location.hash)
+    }
     window.addEventListener('hashchange', update)
     const refresh = () => tick(new Date())
     document.addEventListener('visibilitychange', refresh)
@@ -90,28 +101,32 @@ function App({ initial }: { initial: Preferences }) {
         <header>
           <strong>VEYO</strong>
           <nav>
-            {(['home', 'planner', 'routine', 'workouts', 'settings'] as const).map((key) => (
-              <a
-                key={key}
-                href={'#' + key}
-                aria-current={
-                  key ===
-                  (hash === '#workouts'
-                    ? 'workouts'
-                    : hash === '#routine'
-                      ? 'routine'
-                      : settings
-                        ? 'settings'
-                        : hash === '#planner'
-                          ? 'planner'
-                          : 'home')
-                    ? 'page'
-                    : undefined
-                }
-              >
-                {t(key)}
-              </a>
-            ))}
+            {(['home', 'planner', 'routine', 'workouts', 'academy', 'settings'] as const).map(
+              (key) => (
+                <a
+                  key={key}
+                  href={'#' + key}
+                  aria-current={
+                    key ===
+                    (hash === '#academy'
+                      ? 'academy'
+                      : hash === '#workouts'
+                        ? 'workouts'
+                        : hash === '#routine'
+                          ? 'routine'
+                          : settings
+                            ? 'settings'
+                            : hash === '#planner'
+                              ? 'planner'
+                              : 'home')
+                      ? 'page'
+                      : undefined
+                  }
+                >
+                  {t(key)}
+                </a>
+              ),
+            )}
           </nav>
         </header>
         <Reminder key={today} now={now} prefs={prefs} />
@@ -130,7 +145,11 @@ function App({ initial }: { initial: Preferences }) {
             {t('error')} <button onClick={() => change({})}>{t('retry')}</button>
           </p>
         )}
-        {hash === '#workouts' ? (
+        {hash === '#academy' ? (
+          <Suspense fallback="…">
+            <Academy />
+          </Suspense>
+        ) : hash === '#workouts' ? (
           <Suspense fallback="…">
             <Workouts />
           </Suspense>
