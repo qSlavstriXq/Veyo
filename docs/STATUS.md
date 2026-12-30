@@ -1,1 +1,1 @@
-﻿main. 0.4 частично, см. BLOCKERS. Независимые части 0.5 в CHANGELOG. Локально lint, typecheck, 10 Vitest, production build и 20 Playwright прошли. CI 024e3b9 прошёл. Далее учебная диагностика и журнал ошибок.
+﻿main. 0.4 и 0.5 частично, см. BLOCKERS и CHANGELOG. Локально lint, typecheck, 10 Vitest, production build и 21 Playwright прошли. CI 3132b59 прошёл. Далее словарь и интервальное повторение из 0.6.

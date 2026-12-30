@@ -21,6 +21,7 @@ db.version(2).stores({ tasks: 'id,dueLocalDate' })
 db.version(3).stores({ days: 'localDate', habits: 'id', checks: '[localDate+habitId],localDate' })
 db.version(4).stores({ exercises: 'id,date' })
 db.version(5).stores({ notes: 'id,updatedAt' })
+db.version(6).stores({ attempts: 'id,createdAt' })
 const table = db.table<Preferences, string>('preferences')
 export function defaults(): Preferences {
   const now = new Date().toISOString()
