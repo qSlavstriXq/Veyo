@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState, useRef } from 'react'
+﻿import { lazy, Suspense, useEffect, useState, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
 import { useTranslation } from 'react-i18next'
 import { ChevronLeft, ChevronRight, Dumbbell } from 'lucide-react'
@@ -9,6 +9,7 @@ import i18n from './content'
 import { load, save, type Preferences } from './storage/preferences'
 import { week, shift, same } from './domain/week'
 import { useShell } from './pwa'
+const Planner = lazy(() => import('./Planner'))
 const Settings = lazy(() => import('./Settings'))
 function App({ initial }: { initial: Preferences }) {
   const { t } = useTranslation()
@@ -53,11 +54,15 @@ function App({ initial }: { initial: Preferences }) {
         <header>
           <strong>VEYO</strong>
           <nav>
-            {(['home', 'settings'] as const).map((key) => (
+            {(['home', 'planner', 'settings'] as const).map((key) => (
               <a
                 key={key}
                 href={'#' + key}
-                aria-current={settings === (key === 'settings') ? 'page' : undefined}
+                aria-current={
+                  key === (settings ? 'settings' : hash === '#planner' ? 'planner' : 'home')
+                    ? 'page'
+                    : undefined
+                }
               >
                 {t(key)}
               </a>
@@ -75,7 +80,11 @@ function App({ initial }: { initial: Preferences }) {
             {t('error')} <button onClick={() => change({})}>{t('retry')}</button>
           </p>
         )}
-        {settings ? (
+        {hash === '#planner' ? (
+          <Suspense fallback="…">
+            <Planner now={now} />
+          </Suspense>
+        ) : settings ? (
           <Suspense fallback="…">
             <Settings prefs={prefs} change={change} now={now} />
           </Suspense>

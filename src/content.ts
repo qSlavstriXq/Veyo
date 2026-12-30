@@ -1,7 +1,23 @@
-import i18n from 'i18next'
+﻿import i18n from 'i18next'
 import { initReactI18next } from 'react-i18next'
 const ru = {
     home: 'Обзор',
+    planner: 'План',
+    task: 'Задача',
+    add: 'Добавить',
+    save: 'Сохранить',
+    cancel: 'Отмена',
+    modify: 'Изменить',
+    noTasks: 'На этот день задач нет',
+    fixed: 'Фиксированная дата',
+    late: 'Просрочено',
+    from: 'Перенесено с',
+    day: 'Дата',
+    problem: 'Не удалось обработать задачи. Повторите попытку.',
+    minutes: 'Минуты',
+    priority: 'Приоритет',
+    high: 'Высокий',
+    normal: 'Обычный',
     settings: 'Настройки',
     theme: 'Тема',
     dark: 'Тёмная',
@@ -40,6 +56,22 @@ const ru = {
   },
   en: Record<keyof typeof ru, string> = {
     home: 'Overview',
+    planner: 'Plan',
+    task: 'Task',
+    add: 'Add',
+    save: 'Save',
+    cancel: 'Cancel',
+    modify: 'Edit',
+    noTasks: 'No tasks for this day',
+    fixed: 'Fixed date',
+    late: 'Overdue',
+    from: 'Moved from',
+    day: 'Date',
+    problem: 'Could not process tasks. Try again.',
+    minutes: 'Minutes',
+    priority: 'Priority',
+    high: 'High',
+    normal: 'Normal',
     settings: 'Settings',
     theme: 'Theme',
     dark: 'Dark',
@@ -74,12 +106,10 @@ const ru = {
     loadError: 'Could not open storage. Check site data permissions.',
     reload: 'Reload',
   }
-void i18n
-  .use(initReactI18next)
-  .init({
-    resources: { ru: { translation: ru }, en: { translation: en } },
-    lng: 'ru',
-    fallbackLng: 'ru',
-    interpolation: { escapeValue: false },
-  })
+void i18n.use(initReactI18next).init({
+  resources: { ru: { translation: ru }, en: { translation: en } },
+  lng: 'ru',
+  fallbackLng: 'ru',
+  interpolation: { escapeValue: false },
+})
 export default i18n

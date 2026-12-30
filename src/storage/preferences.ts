@@ -1,4 +1,4 @@
-import Dexie from 'dexie'
+﻿import Dexie from 'dexie'
 export type Preferences = {
   id: string
   createdAt: string
@@ -7,8 +7,9 @@ export type Preferences = {
   theme: 'dark' | 'light'
   trainingDays: number[]
 }
-const db = new Dexie('veyo')
+export const db = new Dexie('veyo')
 db.version(1).stores({ preferences: 'id' })
+db.version(2).stores({ tasks: 'id,dueLocalDate' })
 const table = db.table<Preferences, string>('preferences')
 export function defaults(): Preferences {
   const now = new Date().toISOString()
