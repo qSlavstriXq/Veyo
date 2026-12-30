@@ -2,6 +2,7 @@
 import { initReactI18next } from 'react-i18next'
 const ru = {
     home: 'Обзор',
+    auto: 'По расписанию',
     disableReminder: 'Отключить напоминание',
     quiet: 'Тихие часы',
     startQuiet: 'С',
@@ -86,6 +87,7 @@ const ru = {
   },
   en: Record<keyof typeof ru, string> = {
     home: 'Overview',
+    auto: 'Use schedule',
     disableReminder: 'Disable reminder',
     quiet: 'Quiet hours',
     startQuiet: 'From',

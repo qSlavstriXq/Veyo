@@ -32,7 +32,7 @@ export default function Reminder({ now, prefs }: { now: Date; prefs: Preferences
   const active = templates.filter(
     (h) =>
       !done.has(h.id) &&
-      applies(h, prefs.trainingDays.includes((now.getDay() + 6) % 7)) &&
+      applies(h, day?.training ?? prefs.trainingDays.includes((now.getDay() + 6) % 7)) &&
       (h.period === 'evening' || day?.wake) &&
       reminderDue(new Date(), h.time, h.offset, day?.wake),
   )

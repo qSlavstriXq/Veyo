@@ -2,7 +2,15 @@
 import { useTranslation } from 'react-i18next'
 import { liveQuery } from 'dexie'
 import { localDate } from './storage/tasks'
-import { applies, readRoutine, checks, habits, updateDay, type Habit } from './storage/routine'
+import {
+  overrideDay,
+  applies,
+  readRoutine,
+  checks,
+  habits,
+  updateDay,
+  type Habit,
+} from './storage/routine'
 export default function Routine({ now, training }: { now: Date; training: boolean }) {
   const { t, i18n } = useTranslation()
   const date = localDate(now)
@@ -33,8 +41,28 @@ export default function Routine({ now, training }: { now: Date; training: boolea
       {error && <p role="alert">{t('routineError')}</p>}
       <p>
         {now.toLocaleDateString(i18n.language, { weekday: 'long', day: 'numeric', month: 'long' })}{' '}
-        · {t(training ? 'workout' : 'rest')}
+        · {t((day?.training ?? training) ? 'workout' : 'rest')}
       </p>
+      <label>
+        {t('today')}
+        <select
+          value={day?.training === undefined ? 'auto' : day.training ? 'workout' : 'rest'}
+          onChange={(e) =>
+            run(
+              overrideDay(
+                date,
+                e.target.value === 'auto' ? undefined : e.target.value === 'workout',
+              ),
+            )
+          }
+        >
+          {['auto', 'workout', 'rest'].map((k) => (
+            <option key={k} value={k}>
+              {t(k)}
+            </option>
+          ))}
+        </select>
+      </label>
       {day?.wake ? (
         <p>
           {t('awake')} ·{' '}
@@ -62,7 +90,9 @@ export default function Routine({ now, training }: { now: Date; training: boolea
       </div>
       {(['morning', 'evening'] as const).map((period) => {
         if (period === 'morning' && !day?.wake) return null
-        const entries = templates.filter((h) => h.period === period && applies(h, training))
+        const entries = templates.filter(
+          (h) => h.period === period && applies(h, day?.training ?? training),
+        )
         return (
           <section key={period}>
             <h2>

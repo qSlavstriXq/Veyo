@@ -5,6 +5,8 @@ import { ChevronLeft, ChevronRight, Dumbbell } from 'lucide-react'
 import '@fontsource-variable/inter'
 import '@fontsource-variable/manrope'
 import './style.css'
+import { liveQuery } from 'dexie'
+import { days as dailyRecords } from './storage/routine'
 import Reminder from './Reminder'
 import i18n from './content'
 import { load, save, type Preferences } from './storage/preferences'
@@ -21,8 +23,18 @@ function App({ initial }: { initial: Preferences }) {
   const [saving, setSaving] = useState(false)
   const version = useRef(0)
   const [now, tick] = useState(() => new Date())
-  const today = localDate(now)
   const [rollError, setRollError] = useState(false)
+  const today = localDate(now)
+  const [override, setOverride] = useState<{ localDate: string; training?: boolean }>()
+  useEffect(() => {
+    const sub = liveQuery(() => dailyRecords.get(today)).subscribe({
+      next: setOverride,
+      error: () => setRollError(true),
+    })
+    return () => sub.unsubscribe()
+  }, [today])
+  const todayTraining = override?.localDate === today ? override.training : undefined
+
   useEffect(() => {
     void rollover(today).then(
       () => setRollError(false),
@@ -148,7 +160,7 @@ function App({ initial }: { initial: Preferences }) {
                 <div key={i} aria-current={same(day, now) ? 'date' : undefined}>
                   {day.toLocaleDateString(locale, { weekday: 'short' })}
                   <b>{day.getDate()}</b>
-                  {trainingDays.includes(i) ? (
+                  {((same(day, now) ? todayTraining : undefined) ?? trainingDays.includes(i)) ? (
                     <Dumbbell size={18} aria-label={t('workout')} role="img" />
                   ) : (
                     '–'
@@ -157,7 +169,7 @@ function App({ initial }: { initial: Preferences }) {
               ))}
             </div>
             <p>
-              {trainingDays.length ? (
+              {trainingDays.length || (todayTraining && offset === 0) ? (
                 <>
                   <Dumbbell size={16} /> {t('workout')}
                 </>
