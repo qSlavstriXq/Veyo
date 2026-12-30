@@ -1,3 +1,4 @@
+﻿import Timer from './Timer'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { liveQuery } from 'dexie'
@@ -48,6 +49,10 @@ export default function Workouts() {
   return (
     <>
       <h1>{t('logbook')}</h1>
+      <details>
+        <summary>{t('restTimer')}</summary>
+        <Timer id="rest" seconds={90} />
+      </details>
       {error && <p role="alert">{t('ffError')}</p>}
       <details>
         <summary>FightForm · JSON</summary>
@@ -115,6 +120,7 @@ export default function Workouts() {
               date: f.get('date'),
               name: f.get('exercise'),
               unit: f.get('unit'),
+              session: f.get('session'),
               note: f.get('note'),
               sets,
               done: sets.every((s) => s.done),
@@ -125,6 +131,13 @@ export default function Workouts() {
           })
         }}
       >
+        <select name="session" aria-label={t('session')} defaultValue={edit?.session ?? 'gym'}>
+          {['gym', 'boxing', 'homeGym'].map((k) => (
+            <option key={k} value={k}>
+              {t(k)}
+            </option>
+          ))}
+        </select>
         <input
           aria-label={t('exerciseName')}
           placeholder={t('exerciseName')}
@@ -226,7 +239,7 @@ export default function Workouts() {
       {list.map((r) => (
         <article key={r.id}>
           <span>
-            {r.name} · {r.date}
+            {r.name} · {r.date} · {t(r.session ?? 'gym')}
           </span>
           <button onClick={() => open(r)}>{t('modify')}</button>
           <small>

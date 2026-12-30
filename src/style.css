@@ -310,3 +310,16 @@ main p {
     width: 100%;
   }
 }
+.timer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+.timer output {
+  font-size: 30px;
+  font-variant-numeric: tabular-nums;
+}
+.timer form {
+  padding: 4px 0;
+}

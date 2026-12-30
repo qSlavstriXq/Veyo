@@ -1,4 +1,4 @@
-import { z } from 'zod'
+﻿import { z } from 'zod'
 import { db } from './preferences'
 const field = z
   .union([
@@ -39,6 +39,7 @@ export const exercise = z.strictObject({
   name: z.string().trim().min(1).max(120),
   note: z.string().max(4000),
   done: z.boolean(),
+  session: z.enum(['gym', 'boxing', 'homeGym']).optional(),
   unit: z.enum(['reps', 'seconds', 'unknown']),
   sets: z
     .array(z.strictObject({ weight: value, reps: value, rir: value, done: z.boolean() }))
