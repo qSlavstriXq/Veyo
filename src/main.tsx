@@ -10,6 +10,7 @@ import { load, save, type Preferences } from './storage/preferences'
 import { week, shift, same } from './domain/week'
 import { localDate, rollover } from './storage/tasks'
 import { useShell } from './pwa'
+const Routine = lazy(() => import('./Routine'))
 const Planner = lazy(() => import('./Planner'))
 const Settings = lazy(() => import('./Settings'))
 function App({ initial }: { initial: Preferences }) {
@@ -74,12 +75,19 @@ function App({ initial }: { initial: Preferences }) {
         <header>
           <strong>VEYO</strong>
           <nav>
-            {(['home', 'planner', 'settings'] as const).map((key) => (
+            {(['home', 'planner', 'routine', 'settings'] as const).map((key) => (
               <a
                 key={key}
                 href={'#' + key}
                 aria-current={
-                  key === (settings ? 'settings' : hash === '#planner' ? 'planner' : 'home')
+                  key ===
+                  (hash === '#routine'
+                    ? 'routine'
+                    : settings
+                      ? 'settings'
+                      : hash === '#planner'
+                        ? 'planner'
+                        : 'home')
                     ? 'page'
                     : undefined
                 }
@@ -104,7 +112,15 @@ function App({ initial }: { initial: Preferences }) {
             {t('error')} <button onClick={() => change({})}>{t('retry')}</button>
           </p>
         )}
-        {hash === '#planner' ? (
+        {hash === '#routine' ? (
+          <Suspense fallback="…">
+            <Routine
+              key={today}
+              now={now}
+              training={trainingDays.includes((now.getDay() + 6) % 7)}
+            />
+          </Suspense>
+        ) : hash === '#planner' ? (
           <Suspense fallback="…">
             <Planner now={now} />
           </Suspense>

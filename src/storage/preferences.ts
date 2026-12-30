@@ -10,6 +10,7 @@ export type Preferences = {
 export const db = new Dexie('veyo')
 db.version(1).stores({ preferences: 'id' })
 db.version(2).stores({ tasks: 'id,dueLocalDate' })
+db.version(3).stores({ days: 'localDate', habits: 'id', checks: '[localDate+habitId],localDate' })
 const table = db.table<Preferences, string>('preferences')
 export function defaults(): Preferences {
   const now = new Date().toISOString()
