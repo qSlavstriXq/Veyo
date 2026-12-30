@@ -1,6 +1,13 @@
 ﻿import { db } from './preferences'
 import { localDate } from './tasks'
-type Day = { training?: boolean; localDate: string; water: number; snooze?: number; wake?: string }
+type Day = {
+  pause?: boolean
+  training?: boolean
+  localDate: string
+  water: number
+  snooze?: number
+  wake?: string
+}
 export type Habit = {
   id: string
   title: string
@@ -69,6 +76,12 @@ export function snooze(date: string) {
   })
 }
 
+export function pauseDay(date: string, pause: boolean) {
+  return db.transaction('rw', days, async () => {
+    const day = (await days.get(date)) ?? { localDate: date, water: 0 }
+    await days.put({ ...day, pause })
+  })
+}
 export function overrideDay(date: string, training?: boolean) {
   return db.transaction('rw', days, async () => {
     const day = (await days.get(date)) ?? { localDate: date, water: 0 }

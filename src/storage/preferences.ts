@@ -9,6 +9,8 @@ export type Preferences = {
   theme: 'dark' | 'light'
   quietStart?: string
   quietEnd?: string
+  reviewedDay?: string
+  reviewedWeek?: string
   lastExport?: string
   layout?: Widget[]
   trainingDays: number[]

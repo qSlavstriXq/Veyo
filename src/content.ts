@@ -2,6 +2,12 @@
 import { initReactI18next } from 'react-i18next'
 const ru = {
     home: 'Обзор',
+    pauseDay: 'Отдых или болезнь. Исключить день из оценки плана',
+    missed:
+      'Незавершённых занятий с прошедшей датой — {{count}}. Пересмотрите нагрузку и оставьте одно посильное занятие.',
+    dayReview: 'Итоги дня',
+    weekReview: 'Итоги недели по',
+    read: 'Просмотрено',
     summary: 'Итоги дня и недели',
     plannedTime: 'Плановое время выполненных задач, мин',
     backupDue: 'Пора сохранить резервную копию',
@@ -126,6 +132,12 @@ const ru = {
   },
   en: Record<keyof typeof ru, string> = {
     home: 'Overview',
+    pauseDay: 'Rest or illness. Exclude this day from plan reviews',
+    missed:
+      '{{count}} planned sessions remain unfinished. Review your workload and keep one manageable session.',
+    dayReview: 'Day in review',
+    weekReview: 'Week ending',
+    read: 'Mark as read',
     summary: 'Daily and weekly summary',
     plannedTime: 'Planned minutes for completed tasks',
     backupDue: 'Time to save a backup',

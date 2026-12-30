@@ -14,6 +14,8 @@ const preferences = z.strictObject({
   theme: z.enum(['dark', 'light']),
   trainingDays: z.array(z.int().min(0).max(6)).refine(unique),
   layout: z.array(z.enum(widgets)).refine(unique).optional(),
+  reviewedDay: date.optional(),
+  reviewedWeek: date.optional(),
   lastExport: date.optional(),
   quietStart: time.or(z.literal('')).optional(),
   quietEnd: time.or(z.literal('')).optional(),
@@ -55,6 +57,7 @@ const day = z.strictObject({
   water: z.int().nonnegative(),
   wake: stamp.optional(),
   training: z.boolean().optional(),
+  pause: z.boolean().optional(),
   snooze: z.int().nonnegative().optional(),
 })
 const check = z.strictObject({

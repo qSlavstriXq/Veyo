@@ -3,15 +3,16 @@ import { liveQuery } from 'dexie'
 import { useTranslation } from 'react-i18next'
 import { widgets, type Widget, type Preferences } from './storage/preferences'
 import { completeTask, tasks, points } from './storage/tasks'
-import { checks, readRoutine, applies } from './storage/routine'
+import { days, checks, readRoutine, applies } from './storage/routine'
 import { shift, weekday } from './domain/week'
 import { localDate } from './storage/tasks'
 import { progress } from './domain/progress'
-async function overview(date: string) {
-  const [list, history, routine] = await Promise.all([
+async function overview(date: string, evening: boolean) {
+  const [list, history, routine, paused] = await Promise.all([
     tasks.toArray(),
     checks.toArray(),
     readRoutine(date),
+    days.filter((d) => !!d.pause).toArray(),
   ])
   const total =
     list.reduce((n, r) => n + (r.done ? points[r.activity ?? 'task'] : 0), 0) +
@@ -28,26 +29,53 @@ async function overview(date: string) {
   const now = new Date(date + 'T12:00:00')
   const weekStart = localDate(shift(now, -weekday(now)))
   const completed = list.filter((r) => r.done)
-  const summary = (start: string) => {
+  const summary = (start: string, end = date) => {
     const items = completed.filter((r) => {
       const day = r.completedOn ?? r.dueLocalDate
-      return day >= start && day <= date
+      return day >= start && day <= end
     })
     return {
       tasks: items.length,
       minutes: items.reduce((n, r) => n + r.minutes, 0),
-      habits: history.filter((c) => c.done && c.localDate >= start && c.localDate <= date).length,
+      habits: history.filter((c) => c.done && c.localDate >= start && c.localDate <= end).length,
     }
   }
-  return { routine, agenda, xp: progress(total), daily: summary(date), weekly: summary(weekStart) }
+  const last = shift(now, evening ? 0 : -1)
+  const dayEnd = localDate(last)
+  const sunday = shift(last, -last.getDay())
+  const weekEnd = localDate(sunday)
+  const skipped = new Set(paused.map((d) => d.localDate))
+  const missed = list.filter(
+    (r) =>
+      !r.done &&
+      r.originalDueDate < date &&
+      (r.fixed || r.rolledOn) &&
+      r.activity &&
+      r.activity !== 'task' &&
+      !skipped.has(r.originalDueDate),
+  ).length
+  return {
+    missed,
+    dayEnd,
+    weekEnd,
+    pastDay: summary(dayEnd, dayEnd),
+    pastWeek: summary(localDate(shift(sunday, -6)), weekEnd),
+    routine,
+    agenda,
+    xp: progress(total),
+    daily: summary(date),
+    weekly: summary(weekStart),
+  }
 }
 export default function Dashboard({
   date,
+  evening,
   prefs,
   change,
   training,
 }: {
   date: string
+  evening: boolean
   prefs: Preferences
   change: (p: Partial<Preferences>) => void
   training: boolean
@@ -56,9 +84,12 @@ export default function Dashboard({
   const [data, set] = useState<Awaited<ReturnType<typeof overview>>>()
   const [error, fail] = useState(false)
   useEffect(() => {
-    const sub = liveQuery(() => overview(date)).subscribe({ next: set, error: () => fail(true) })
+    const sub = liveQuery(() => overview(date, evening)).subscribe({
+      next: set,
+      error: () => fail(true),
+    })
     return () => sub.unsubscribe()
-  }, [date])
+  }, [date, evening])
   if (!data) return <p role="status">{error ? t('problem') : '…'}</p>
   const { agenda, routine, xp } = data
   const active = routine.templates.filter(
@@ -79,6 +110,11 @@ export default function Dashboard({
         : agenda.filter((r) => r.activity === k)
     return rows.length ? rows.filter((r) => r.done).length + ' / ' + rows.length : '—'
   }
+  const created = localDate(new Date(prefs.createdAt))
+  const reviews = [
+    { key: 'reviewedDay', end: data.dayEnd, stats: data.pastDay, label: 'daily' },
+    { key: 'reviewedWeek', end: data.weekEnd, stats: data.pastWeek, label: 'weekly' },
+  ] as const
   const pending = agenda.filter((r) => !r.done)
   return (
     <section className="dashboard">
@@ -105,13 +141,30 @@ export default function Dashboard({
           {r.dueLocalDate < date ? t('late') : r.high ? t('high') : r.time}
         </article>
       ))}
-      {pending.length > 1 && (
+      {!routine.day?.pause && data.missed >= 3 && <p>{t('missed', { count: data.missed })}</p>}
+      {!routine.day?.pause && pending.length > 1 && (
         <p>
           {t('smallStep')} ·{' '}
           {[...pending].sort((a, b) => (a.minutes || Infinity) - (b.minutes || Infinity))[0].title}
         </p>
       )}
       <a href="#planner">{t('todo')} →</a>
+      {reviews.map(
+        ({ key, end, stats, label }) =>
+          end >= created &&
+          end > (prefs[key] ?? '') && (
+            <section key={key} className="review">
+              <h2>
+                {t(label === 'daily' ? 'dayReview' : 'weekReview')} · {end}
+              </h2>
+              <p>
+                {t('complete')} {stats.tasks} · {t('habits')} {stats.habits} · {t('plannedTime')}{' '}
+                {stats.minutes}
+              </p>
+              <button onClick={() => change({ [key]: end })}>{t('read')}</button>
+            </section>
+          ),
+      )}
       <details className="report">
         <summary>{t('summary')}</summary>
         {(['daily', 'weekly'] as const).map((period) => (

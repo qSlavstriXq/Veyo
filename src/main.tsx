@@ -148,6 +148,7 @@ function App({ initial }: { initial: Preferences }) {
             <Dashboard
               key={today}
               date={today}
+              evening={now.getHours() >= 21}
               prefs={prefs}
               change={change}
               training={todayTraining ?? trainingDays.includes((now.getDay() + 6) % 7)}

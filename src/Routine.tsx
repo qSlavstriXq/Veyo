@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { liveQuery } from 'dexie'
 import { localDate } from './storage/tasks'
 import {
+  pauseDay,
   overrideDay,
   applies,
   readRoutine,
@@ -72,6 +73,14 @@ export default function Routine({ now, training }: { now: Date; training: boolea
             </option>
           ))}
         </select>
+      </label>
+      <label>
+        <input
+          type="checkbox"
+          checked={day?.pause ?? false}
+          onChange={(e) => run(pauseDay(date, e.target.checked))}
+        />
+        {t('pauseDay')}
       </label>
       {day?.wake ? (
         <p>

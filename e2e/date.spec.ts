@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test'
+﻿import { test, expect } from '@playwright/test'
 test.use({ timezoneId: 'Europe/Berlin' })
 test('rollover on overview after short DST day', async ({ page }) => {
   await page.clock.install({ time: new Date('2026-03-28T23:10:00Z') })
@@ -25,5 +25,6 @@ test('rollover on overview after short DST day', async ({ page }) => {
     )
     .toBe('2026-03-30')
   await page.getByText('План', { exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'План', exact: true })).toBeVisible()
   await expect(page.locator('article')).toContainText('2026-03-29')
 })
