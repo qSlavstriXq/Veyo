@@ -1,4 +1,5 @@
-﻿import { z } from 'zod'
+﻿import { exercise } from './workouts'
+import { z } from 'zod'
 import { db, widgets } from './preferences'
 import { points } from './tasks'
 const stamp = z.iso.datetime(),
@@ -69,7 +70,7 @@ const check = z.strictObject({
 })
 const schema = z
   .strictObject({
-    formatVersion: z.literal(1),
+    formatVersion: z.literal(2),
     exportedAt: stamp,
     data: z.strictObject({
       preferences: z.array(preferences).length(1),
@@ -77,11 +78,13 @@ const schema = z
       habits: z.array(habit),
       days: z.array(day),
       checks: z.array(check),
+      exercises: z.array(exercise),
     }),
   })
   .refine(({ data: d }) => {
     const ids = new Set(d.habits.map((h) => h.id))
     return (
+      unique(d.exercises.map((r) => r.id)) &&
       ids.size === d.habits.length &&
       unique(d.tasks.map((t) => t.id)) &&
       unique(d.days.map((r) => r.localDate)) &&
@@ -91,16 +94,28 @@ const schema = z
   })
 export type Backup = z.infer<typeof schema>
 export function parseBackup(value: unknown) {
+  if (
+    value &&
+    typeof value === 'object' &&
+    'formatVersion' in value &&
+    value.formatVersion === 1 &&
+    'data' in value &&
+    value.data &&
+    typeof value.data === 'object' &&
+    !('exercises' in value.data)
+  ) {
+    return schema.parse({ ...value, formatVersion: 2, data: { ...value.data, exercises: [] } })
+  }
   return schema.parse(value)
 }
-const names = ['preferences', 'tasks', 'habits', 'days', 'checks'] as const
+const names = ['preferences', 'tasks', 'habits', 'days', 'checks', 'exercises'] as const
 export function snapshot() {
   return db.transaction('r', db.tables, async () => {
     const entries = await Promise.all(
       names.map(async (name) => [name, await db.table(name).toArray()]),
     )
     return parseBackup({
-      formatVersion: 1,
+      formatVersion: 2,
       exportedAt: new Date().toISOString(),
       data: Object.fromEntries(entries),
     })

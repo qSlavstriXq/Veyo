@@ -1,4 +1,4 @@
-import 'fake-indexeddb/auto'
+﻿import 'fake-indexeddb/auto'
 import { test, expect } from 'vitest'
 import { load } from './storage/preferences'
 import { tasks, writeTask } from './storage/tasks'
@@ -21,7 +21,7 @@ test('round trip, conflict and rejection', async () => {
   await restore(doc, 'replace')
   expect((await snapshot()).data).toEqual(doc.data)
   for (const other of [
-    { formatVersion: 2 },
+    { formatVersion: 3 },
     { data: { ...doc.data, tasks: [...doc.data.tasks, ...doc.data.tasks] } },
     { data: { ...doc.data, tasks: [{ ...doc.data.tasks[0], dueLocalDate: '2027-02-29' }] } },
   ]) {
