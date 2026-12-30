@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+﻿import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { liveQuery } from 'dexie'
 import { localDate } from './storage/tasks'
@@ -8,6 +8,7 @@ export default function Routine({ now, training }: { now: Date; training: boolea
   const date = localDate(now)
   const [data, set] = useState<Awaited<ReturnType<typeof readRoutine>>>()
   const [error, fail] = useState(false)
+  const [mode, choose] = useState('off')
   const [busy, lock] = useState(false)
   useEffect(() => {
     const sub = liveQuery(() => readRoutine(date)).subscribe({ next: set, error: () => fail(true) })
@@ -108,13 +109,17 @@ export default function Routine({ now, training }: { now: Date; training: boolea
                 id: crypto.randomUUID(),
                 createdAt: new Date().toISOString(),
                 title,
+                time: mode === 'time' ? String(fields.get('time')) : undefined,
+                offset: mode === 'offset' ? Number(fields.get('offset')) : undefined,
                 category: String(fields.get('category')).trim(),
                 period: fields.get('period') as Habit['period'],
                 condition: fields.get('condition') as Habit['condition'],
               }),
             )
-          )
+          ) {
             form.reset()
+            choose('off')
+          }
           lock(false)
         }}
       >
@@ -146,6 +151,24 @@ export default function Routine({ now, training }: { now: Date; training: boolea
             </option>
           ))}
         </select>
+        <label>
+          {t('remind')}
+          <select value={mode} onChange={(e) => choose(e.target.value)}>
+            {['off', 'time', 'offset'].map((k) => (
+              <option key={k} value={k}>
+                {t(k)}
+              </option>
+            ))}
+          </select>
+        </label>
+        {mode === 'time' && <input aria-label={t('time')} type="time" name="time" required />}
+        {mode === 'offset' && (
+          <label>
+            {t('minutes')}
+            <input type="number" name="offset" required min="0" max="1439" defaultValue="0" />
+          </label>
+        )}
+        {mode !== 'off' && <small>{t('inApp')}</small>}
         <button disabled={busy}>{t('add')}</button>
       </form>
       {!!templates.length && (
@@ -156,8 +179,16 @@ export default function Routine({ now, training }: { now: Date; training: boolea
           {templates.map((h) => (
             <article key={h.id}>
               <span>
-                {h.title} · {t(h.period)} · {t(h.condition)}
+                {h.title} · {t(h.period)} · {t(h.condition)}{' '}
+                {h.time ?? (h.offset !== undefined ? ' · ' + t('offset') + ' +' + h.offset : '')}
               </span>
+              {(h.time || h.offset !== undefined) && (
+                <button
+                  onClick={() => run(habits.update(h.id, { time: undefined, offset: undefined }))}
+                >
+                  {t('disableReminder')}
+                </button>
+              )}
               <button
                 onClick={() => run(habits.update(h.id, { archivedAt: new Date().toISOString() }))}
               >

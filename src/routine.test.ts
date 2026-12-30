@@ -36,3 +36,12 @@ test('conditional habits never carry completion forward', async () => {
   expect((await readRoutine('2026-12-30')).done.has('h')).toBe(true)
   expect((await readRoutine('2026-12-31')).done.size).toBe(0)
 })
+test('quiet hours across midnight and offset boundaries', async () => {
+  const { quiet, reminderDue } = await import('./domain/reminder')
+  const d = (h: number, m = 0) => new Date(2026, 11, 30, h, m)
+  for (const hour of [22, 23, 0, 6]) expect(quiet(d(hour), '22:00', '07:00')).toBe(true)
+  expect(quiet(d(7), '22:00', '07:00')).toBe(false)
+  expect(reminderDue(d(8, 4), undefined, 5, d(8).toISOString())).toBe(false)
+  expect(reminderDue(d(8, 5), undefined, 5, d(8).toISOString())).toBe(true)
+  expect(reminderDue(d(10), '10:00')).toBe(true)
+})

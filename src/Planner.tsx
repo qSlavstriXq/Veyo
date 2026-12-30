@@ -55,6 +55,7 @@ export default function Planner({ now }: { now: Date }) {
               title: String(data.get('title')).trim(),
               dueLocalDate,
               fixed: data.has('fixed'),
+              time: String(data.get('time') || '') || undefined,
               minutes: Number(data.get('minutes')),
               high: data.has('high'),
             }
@@ -89,6 +90,10 @@ export default function Planner({ now }: { now: Date }) {
             defaultValue={edit.dueLocalDate}
           />
         )}
+        <label>
+          {t('remind')}
+          <input type="time" name="time" defaultValue={edit?.time ?? ''} />
+        </label>
         <label>
           {t('minutes')}{' '}
           <input
@@ -163,6 +168,7 @@ export default function Planner({ now }: { now: Date }) {
               r.high && t('high'),
               r.minutes > 0 && t('minutes') + ' ' + r.minutes,
               r.fixed && t('fixed'),
+              r.time,
               !r.done && r.dueLocalDate < today && t('late') + ' ' + r.dueLocalDate,
               r.rolledOn && t('from') + ' ' + r.originalDueDate,
             ]

@@ -5,6 +5,7 @@ import { ChevronLeft, ChevronRight, Dumbbell } from 'lucide-react'
 import '@fontsource-variable/inter'
 import '@fontsource-variable/manrope'
 import './style.css'
+import Reminder from './Reminder'
 import i18n from './content'
 import { load, save, type Preferences } from './storage/preferences'
 import { week, shift, same } from './domain/week'
@@ -97,6 +98,7 @@ function App({ initial }: { initial: Preferences }) {
             ))}
           </nav>
         </header>
+        <Reminder key={today} now={now} prefs={prefs} />
         {saving && <small role="status">{t('saving')}</small>}
         {rollError && <p role="alert">{t('problem')}</p>}
         {waiting && (

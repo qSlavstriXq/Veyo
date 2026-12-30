@@ -38,3 +38,12 @@ test('weekly tasks', async ({ page }) => {
   await expect(date).toHaveValue(next.toISOString().slice(0, 10))
   await expect(page.locator('article')).toContainText('Серия')
 })
+test('task reminder stops when completed', async ({ page }) => {
+  await page.goto('http://127.0.0.1:4173/Veyo/#planner')
+  await page.locator('[name=title]').fill('Call')
+  await page.locator('[name=time]').fill('00:00')
+  await page.getByText('Добавить').click()
+  await expect(page.locator('aside')).toContainText('Call')
+  await page.locator('article input').click()
+  await expect(page.locator('aside')).toHaveCount(0)
+})

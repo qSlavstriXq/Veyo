@@ -1,9 +1,11 @@
-import { db } from './preferences'
+﻿import { db } from './preferences'
 import { localDate } from './tasks'
-type Day = { localDate: string; water: number; wake?: string }
+type Day = { localDate: string; water: number; snooze?: number; wake?: string }
 export type Habit = {
   id: string
   title: string
+  time?: string
+  offset?: number
   category: string
   period: 'morning' | 'evening'
   condition: 'always' | 'workout' | 'rest'
@@ -45,4 +47,11 @@ export async function readRoutine(date: string) {
       .sort((a, b) => a.createdAt.localeCompare(b.createdAt)),
     done: new Set(records.filter((r) => r.done).map((r) => r.habitId)),
   }
+}
+
+export function snooze(date: string) {
+  return db.transaction('rw', days, async () => {
+    const day = (await days.get(date)) ?? { localDate: date, water: 0 }
+    await days.put({ ...day, snooze: Date.now() + 300000 })
+  })
 }

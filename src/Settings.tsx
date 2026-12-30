@@ -1,4 +1,4 @@
-import { useTranslation } from 'react-i18next'
+﻿import { useTranslation } from 'react-i18next'
 import type { Preferences } from './storage/preferences'
 import { week } from './domain/week'
 export default function Settings({
@@ -63,6 +63,23 @@ export default function Settings({
             )
           })}
         </div>
+        <h2>{t('quiet')}</h2>
+        <label>
+          {t('startQuiet')}
+          <input
+            type="time"
+            value={prefs.quietStart ?? ''}
+            onChange={(e) => change({ quietStart: e.target.value })}
+          />
+        </label>
+        <label>
+          {t('endQuiet')}
+          <input
+            type="time"
+            value={prefs.quietEnd ?? ''}
+            onChange={(e) => change({ quietEnd: e.target.value })}
+          />
+        </label>
       </section>
       <p>{t('privacy')}</p>
     </>

@@ -227,3 +227,13 @@ select {
     padding: 4px;
   }
 }
+aside {
+  padding: 12px 0;
+  overflow-wrap: anywhere;
+}
+aside a {
+  max-width: 100%;
+}
+form label {
+  flex-wrap: wrap;
+}

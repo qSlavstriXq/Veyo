@@ -5,6 +5,8 @@ export type Preferences = {
   updatedAt: string
   locale: 'ru' | 'en'
   theme: 'dark' | 'light'
+  quietStart?: string
+  quietEnd?: string
   trainingDays: number[]
 }
 export const db = new Dexie('veyo')

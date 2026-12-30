@@ -6,7 +6,14 @@ export function localDate(d: Date) {
     ...[d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, '0')),
   ].join('-')
 }
-type Draft = { title: string; dueLocalDate: string; fixed: boolean; minutes: number; high: boolean }
+type Draft = {
+  time?: string
+  title: string
+  dueLocalDate: string
+  fixed: boolean
+  minutes: number
+  high: boolean
+}
 export type Task = Draft & {
   id: string
   originalDueDate: string
