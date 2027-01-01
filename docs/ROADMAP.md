@@ -1,2 +1,3 @@
 # Roadmap
 0.1: рабочее ядро, PWA, storage, навигация, RU/EN, темы, CI. 0.2: Planner, Routine, reminders, quick capture, rollover. 0.3: Command Center, XP, analytics, coach, backup, configurable widgets — первая рабочая версия MVP. 0.4: FightForm. 0.5: Academy, редактор конспектов, таймер. 0.6: Languages, Flight. 0.7: Race, Creator. 0.8: Health, Focus, Journal, Style. 0.9: Finance, расширенный Progress, награды. 1.0: индивидуальный дизайн модулей, оптимизация, опциональный sync при наличии сервера. Не обещать календарные сроки. Каждый этап имеет проверки и коммит. Новые идеи в backlog, не расширять MVP без согласования.
+- 0.6 частично. Словарь, SRS и начальная диагностика грамматики готовы. Далее аудирование.

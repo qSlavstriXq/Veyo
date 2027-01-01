@@ -1,1 +1,1 @@
-﻿main. 0.4–0.6 частично, см. BLOCKERS и CHANGELOG. Локально lint, typecheck, 11 Vitest, production build и 22 Playwright прошли. Проверить CI после push. Далее английская диагностика и грамматика. Остальные модули см. ROADMAP.
+main. 0.4–0.6 частично. Добавлена диагностика грамматики. Локально lint, typecheck, 12 Vitest, production build и 23 Playwright (Chromium последовательно) прошли. Проверить CI после push. Далее аудирование и авиационная лексика.

@@ -1,4 +1,4 @@
-export const lessons = [
+const academic = [
   {
     subject: 'physics',
     q: [
@@ -95,6 +95,60 @@ export const lessons = [
       'A comma after «стемнело» separates the time clause. The two predicates share a single conjunction.',
     ],
   },
+]
+// Attempt IDs are array positions. Keep the first eight and append new items only.
+export const grammarStart = academic.length
+export const lessons = [
+  ...academic,
+  ...[
+    [
+      'Present Simple',
+      'The pilot ___ the fuel every morning. (check / checks)',
+      'checks',
+      'После the pilot (he или she) добавляем -s к глаголу.',
+      'A singular third-person subject takes -s in the present simple.',
+    ],
+    [
+      'Articles',
+      'We saw ___ aircraft. (a / an)',
+      'an',
+      'Aircraft начинается с гласного звука, поэтому ставим an.',
+      'Aircraft starts with a vowel sound, so use an.',
+    ],
+    [
+      'Past Simple',
+      'The plane ___ yesterday. (land / landed)',
+      'landed',
+      'Yesterday указывает на завершённое прошлое. К land добавляем -ed.',
+      'Yesterday marks finished time. Add -ed to land.',
+    ],
+    [
+      'Present Perfect',
+      'The crew has already ___ the gate. (leave / left)',
+      'left',
+      'После has нужна третья форма глагола leave — left.',
+      'After has, use the past participle of leave, which is left.',
+    ],
+    [
+      'Conditionals',
+      'If visibility improves, we ___ depart. (will / would)',
+      'will',
+      'Реальное условие в будущем выражаем через if + Present Simple и will + глагол.',
+      'For a possible future event, use if + present simple and will + base verb.',
+    ],
+    [
+      'Passive voice',
+      'The runway was ___ for repairs. (close / closed)',
+      'closed',
+      'В пассивном залоге после was нужна третья форма глагола — closed.',
+      'The passive uses was followed by the past participle closed.',
+    ],
+  ].map(([topic, prompt, answer, ru, en]) => ({
+    subject: topic,
+    q: [prompt, prompt],
+    answer,
+    why: [ru, en],
+  })),
 ]
 export function correct(index: number, answer: string) {
   const expected = lessons[index]?.answer

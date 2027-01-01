@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { liveQuery } from 'dexie'
-import { lessons, correct } from './domain/lessons'
+import { lessons, grammarStart, correct } from './domain/lessons'
 import { attempts, type Attempt } from './storage/notes'
 function Motion() {
   const { t } = useTranslation()
@@ -46,11 +46,14 @@ function Motion() {
     </details>
   )
 }
-export default function Practice() {
+function Quiz({ english = false }: { english?: boolean }) {
+  const start = english ? grammarStart : 0
+  const questions = english ? lessons.slice(start) : lessons.slice(0, grammarStart)
+  const topic = (id: number) => (english ? lessons[id].subject : t(lessons[id].subject))
   const { t, i18n } = useTranslation()
   const lang = i18n.language === 'ru' ? 0 : 1
   const [history, show] = useState<Attempt[]>([])
-  const [index, select] = useState(0)
+  const [index, select] = useState(start)
   const [result, set] = useState<string>()
   const [error, fail] = useState(false)
   const [busy, lock] = useState(false)
@@ -61,10 +64,10 @@ export default function Practice() {
     })
     return () => sub.unsubscribe()
   }, [])
-  const last = lessons.map((_, i) => history.find((row) => row.question === i))
+  const last = questions.map((_, i) => history.find((row) => row.question === i + start))
   const errors = last.filter((row): row is Attempt => !!row && !correct(row.question, row.answer))
   const next = last.findIndex((row) => !row)
-  const target = next < 0 ? errors[0]?.question : next
+  const target = next < 0 ? errors[0]?.question : next + start
   const current = lessons[index]
   function open(i: number) {
     set(undefined)
@@ -74,11 +77,11 @@ export default function Practice() {
     <>
       <details>
         <summary>
-          {t('diagnostic')} · {last.filter(Boolean).length}/{lessons.length}
+          {t(english ? 'grammar' : 'diagnostic')} · {last.filter(Boolean).length}/{questions.length}
         </summary>
         {error && <p role="alert">{t('noteError')}</p>}
         <p>
-          {t('right')} · {last.filter(Boolean).length - errors.length}/{lessons.length}
+          {t('right')} · {last.filter(Boolean).length - errors.length}/{questions.length}
         </p>
         <select
           aria-label={t('question')}
@@ -86,9 +89,9 @@ export default function Practice() {
           value={index}
           onChange={(e) => open(+e.target.value)}
         >
-          {lessons.map((q, i) => (
-            <option value={i} key={i}>
-              {i + 1} · {t(q.subject)}
+          {questions.map((_, i) => (
+            <option value={i + start} key={i}>
+              {i + 1} · {topic(i + start)}
             </option>
           ))}
         </select>
@@ -117,7 +120,7 @@ export default function Practice() {
         >
           <label>
             {current.q[lang]}
-            <input name="answer" required maxLength={60} />
+            <input autoComplete="off" name="answer" required maxLength={60} />
           </label>
           <button disabled={busy}>{t('checkAnswer')}</button>
         </form>
@@ -128,7 +131,7 @@ export default function Practice() {
         )}
         {target !== undefined && target !== index && (
           <button disabled={busy} onClick={() => open(target)}>
-            {t('suggested')} · {t(lessons[target].subject)} {target + 1}
+            {t('suggested')} · {topic(target)} {target - start + 1}
           </button>
         )}
         <h2>
@@ -145,7 +148,16 @@ export default function Practice() {
           </article>
         ))}
       </details>
+    </>
+  )
+}
+
+export default function Practice() {
+  return (
+    <>
+      <Quiz />
       <Motion />
+      <Quiz english />
     </>
   )
 }
